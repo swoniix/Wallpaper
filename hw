@@ -1,0 +1,223 @@
+#include <iostream>
+using namespace std;
+class Room
+{
+  char *name;
+  double length;
+  double width;
+  double height;
+  bool ceiling;
+
+public:
+  Room()
+  {
+    name = nullptr;
+    length = 0.0;
+    width = 0.0;
+    height = 0.0;
+    ceiling = false;
+  }
+  double WallArea()
+  {
+    return 2 * (length + width) * height;
+  }
+  double CeilingArea()
+  {
+    if (ceiling == true)
+      return length * width;
+    else
+      return 0;
+  }
+  double AllArea()
+  {
+    return WallArea() + CeilingArea();
+  }
+  ~Room()
+  {
+    delete[] name;
+  }
+  void setName(const char *n)
+  {
+    delete[] name;
+    name = new char[strlen(n) + 1];
+    strcpy(name, n);
+  }
+  void setLength(double l)
+  {
+    length = l;
+  }
+  void setWidth(double w)
+  {
+    width = w;
+  }
+  double getWidth()
+  {
+    return width;
+  }
+  void setHeight(double h)
+  {
+    height = h;
+  }
+  double getHeight()
+  {
+    return height;
+  }
+  void setCeiling(bool c)
+  {
+    ceiling = c;
+  }
+  void Print()
+  {
+    const int SIZE = 100;
+    char area[SIZE];
+
+    cin.ignore();
+    cout << "Name of Room: ";
+    cin.getline(area, SIZE);
+    delete[] name;
+    name = new char[strlen(area) + 1];
+    strcpy(name, area);
+
+    cout << "Length: ";
+    cin >> length;
+
+    cout << "Width: ";
+    cin >> width;
+
+    cout << "Height: ";
+    cin >> height;
+
+    cout << "Ceiling yes(1) or no(0): ";
+    cin >> ceiling; // not working
+  }
+};
+class WallpaperRoll
+{
+  Room room;
+  char *name;
+  char *color;
+  double price;
+  double width;
+  double length;
+
+public:
+  WallpaperRoll()
+  {
+    name = nullptr;
+    color = nullptr;
+    price = 0.0;
+    width = 0.0;
+    length = 0.0;
+  }
+  void Print()
+  {
+    const int BUFFER = 100;
+    char buf[BUFFER];
+    cin.ignore();
+
+    cout << "Name of WallPaper: ";
+    cin.getline(buf, BUFFER);
+    name = new char[strlen(buf) + 1];
+    strcpy(name, buf);
+
+    cout << "Color: ";
+    cin.getline(buf, BUFFER);
+    color = new char[strlen(buf) + 1];
+    strcpy(color, buf);
+
+    cout << "Price: ";
+    cin >> price;
+
+    cout << "Width: ";
+    cin >> width;
+
+    cout << "Length: ";
+    cin >> length;
+  }
+  double Area1Roll()
+  {
+    return length * width;
+  }
+  double AreaPolos(double h)
+  {
+    double roomHeight = room.getHeight();
+    int countPol = length / roomHeight;
+    return (countPol)*roomHeight * width;
+  }
+  double getPrice()
+  {
+    return price;
+  }
+  ~WallpaperRoll()
+  {
+    delete[] name;
+    delete[] color;
+  }
+};
+class Apartment
+{
+  Room *room;
+  int count;
+
+public:
+  Apartment()
+  {
+    room = nullptr;
+    count = 0;
+  }
+  void FillRoom()
+  {
+    Room *temp = new Room[count + 1];
+    for (int i = 0; i < count; i++)
+    {
+      temp[i] = room[i];
+    }
+    temp[count].Print();
+    delete[] room;
+    room = temp;
+    count++;
+  }
+
+  double AllAreaRooms()
+  {
+    double total = 0.0;
+    for (int i = 0; i < count; i++)
+    {
+      total += room[i].AllArea();
+    }
+    return total;
+  }
+  double totalPrice(WallpaperRoll &wp)
+  {
+    double cost = 0.0;
+    for (int i = 0; i < count; i++)
+    {
+      double roomArea = room[i].AllArea();
+      double rollArea = wp.Area1Roll();
+      double rollsNeeded = roomArea / rollArea;
+      cost += rollsNeeded * wp.getPrice();
+    }
+    return cost;
+  }
+  ~Apartment()
+  {
+    delete[] room;
+  }
+};
+
+int main()
+{
+  Apartment a;
+  int numRoom;
+  cout << "Number of rooms in which you need to change the wallpaper: ";
+  cin >> numRoom;
+
+  for (int i = 0; i < numRoom; i++)
+  {
+    a.FillRoom();
+  }
+  WallpaperRoll wp;
+  wp.Print();
+  double total = a.totalPrice(wp);
+  cout << "Total cost of wallpaper: " << total << endl;
+}
